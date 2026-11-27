@@ -2,6 +2,7 @@ package com.plasstech.lang.d2.type;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -325,8 +326,9 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
       errors.add(new TypeException(node.position(), "PROC '%s' is undefined", node.procName()));
       return;
     }
-    // 2. make sure the arg length is right.
     ProcSymbol proc = (ProcSymbol) maybeProc;
+
+    // 2. make sure the arg length is right.
     if (proc.formals().size() != node.actuals().size()) {
       errors.add(
           new TypeException(
@@ -339,11 +341,79 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
     // 3. eval parameter expressions.
     node.actuals().forEach(actual -> actual.accept(this));
 
+    // 3b. Resolve or infer type arguments for generic procedures.
+    Map<String, VarType> typeBindings = ImmutableMap.of();
+    if (!proc.isGeneric()) {
+      // Non-generic procedures cannot be called with explicit type arguments.
+      if (!node.actualTypes().isEmpty()) {
+        errors.add(
+            new TypeException(
+                node.position(),
+                "Cannot pass type arguments to non-generic PROC '%s'",
+                node.procName()));
+        return;
+      }
+    } else if (!node.actualTypes().isEmpty()) {
+      // Explicit type arguments were provided at the call site (e.g., f<int>(3)).
+      if (node.actualTypes().size() != proc.formalTypeVariables().size()) {
+        errors.add(
+            new TypeException(
+                node.position(),
+                "Wrong number of type arguments in call to PROC '%s': found %d, expected %d",
+                node.procName(),
+                node.actualTypes().size(),
+                proc.formalTypeVariables().size()));
+        return;
+      }
+      ImmutableMap.Builder<String, VarType> builder = ImmutableMap.builder();
+      for (int i = 0; i < node.actualTypes().size(); ++i) {
+        VarType actualType = node.actualTypes().get(i);
+        // Ensure any record type arguments are registered in the symbol table.
+        validatePossibleRecordType("type argument " + actualType.name(), actualType, node.position());
+        builder.put(proc.formalTypeVariables().get(i), actualType);
+      }
+      typeBindings = builder.build();
+    } else {
+      // Explicit type arguments were omitted (e.g., f(3)); infer them from actual arguments.
+      Map<String, VarType> inferred = new HashMap<>();
+      boolean ok = true;
+      for (int i = 0; i < Math.min(proc.formals().size(), node.actuals().size()); ++i) {
+        if (!inferTypeVariables(
+            proc.formal(i).varType(),
+            node.actuals().get(i).varType(),
+            inferred,
+            proc.name(),
+            node.position())) {
+          ok = false;
+        }
+      }
+      if (!ok) {
+        return;
+      }
+      // Verify that every formal type parameter was resolved from at least one argument.
+      for (String formalTypeVar : proc.formalTypeVariables()) {
+        if (!inferred.containsKey(formalTypeVar)) {
+          errors.add(
+              new TypeException(
+                  node.position(),
+                  "Could not infer type argument for type parameter '%s' in call to PROC '%s'",
+                  formalTypeVar,
+                  proc.name()));
+          return;
+        }
+      }
+      typeBindings = inferred;
+    }
+
     // 4. for each param, if param type is unknown, set it from the expr if possible
     for (int i = 0; i < Math.min(proc.formals().size(), node.actuals().size()); ++i) {
       ParamSymbol formal = proc.formal(i);
       ExprNode actual = node.actuals().get(i);
-      if (formal.varType().isUnknown()) {
+      VarType formalType = substitute(formal.varType(), typeBindings);
+      if (formalType.isRecord()) {
+        validatePossibleRecordType("parameter " + formal.name(), formalType, node.position());
+      }
+      if (formalType.isUnknown()) {
         if (actual.varType().isUnknown()) {
           errors.add(
               new TypeException(
@@ -356,7 +426,7 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
         }
       }
       // 5. make sure expr types == param types
-      if (!formal.varType().compatibleWith(actual.varType())) {
+      if (!formalType.compatibleWith(actual.varType())) {
         errors.add(
             new TypeException(
                 node.position(),
@@ -364,12 +434,105 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
                 formal.name(),
                 proc.name(),
                 actual.varType(),
-                formal.varType()));
+                formalType));
         return;
       }
     }
     // 6. set the type of the expression to the return type of the node
-    node.setVarType(proc.returnType());
+    VarType returnType = substitute(proc.returnType(), typeBindings);
+    if (returnType.isRecord()) {
+      validatePossibleRecordType("return type", returnType, node.position());
+    }
+    node.setVarType(returnType);
+  }
+
+  /**
+   * Recursively unifies {@code formalType} against {@code actualType} to infer concrete bindings
+   * for formal type variables.
+   *
+   * @return {@code false} if an inconsistent type binding was detected and recorded as an error.
+   */
+  private boolean inferTypeVariables(
+      VarType formalType,
+      VarType actualType,
+      Map<String, VarType> bindings,
+      String procName,
+      Position position) {
+    if (actualType.isUnknown()) {
+      return true;
+    }
+    if (formalType.isTypeVariable()) {
+      // Direct type variable (e.g., T): bind or verify consistency with previous binding.
+      String typeVarName = formalType.name();
+      VarType existing = bindings.get(typeVarName);
+      if (existing != null) {
+        if (!existing.compatibleWith(actualType)) {
+          errors.add(
+              new TypeException(
+                  position,
+                  "Inconsistent type inferred for type parameter '%s' of PROC '%s': saw %s, previously inferred %s",
+                  typeVarName,
+                  procName,
+                  actualType,
+                  existing));
+          return false;
+        }
+      } else {
+        bindings.put(typeVarName, actualType);
+      }
+      return true;
+    }
+    if (formalType instanceof RecordReferenceType formalRrt && formalRrt.isGeneric()) {
+      // Generic record parameter (e.g., r<T>): match base name and unify type arguments.
+      if (actualType instanceof RecordReferenceType actualRrt
+          && actualRrt.baseName().equals(formalRrt.baseName())
+          && actualRrt.typeArguments().size() == formalRrt.typeArguments().size()) {
+        for (int i = 0; i < formalRrt.typeArguments().size(); ++i) {
+          if (!inferTypeVariables(
+              formalRrt.typeArguments().get(i),
+              actualRrt.typeArguments().get(i),
+              bindings,
+              procName,
+              position)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+    if (formalType.isArray() && actualType.isArray()) {
+      // Array parameter (e.g., T[]): match dimensions and unify base element type.
+      ArrayType formalArr = (ArrayType) formalType;
+      ArrayType actualArr = (ArrayType) actualType;
+      if (formalArr.dimensions() == actualArr.dimensions()) {
+        return inferTypeVariables(
+            formalArr.baseType(), actualArr.baseType(), bindings, procName, position);
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Substitutes type variables in {@code type} using {@code bindings}, recursively transforming
+   * generic record references and array base types.
+   */
+  private static VarType substitute(VarType type, Map<String, VarType> bindings) {
+    if (bindings.isEmpty()) {
+      return type;
+    }
+    if (type.isTypeVariable()) {
+      return bindings.getOrDefault(type.name(), type);
+    }
+    if (type instanceof RecordReferenceType rrt && rrt.isGeneric()) {
+      List<VarType> actuals =
+          rrt.typeArguments().stream().map(arg -> substitute(arg, bindings)).toList();
+      return new RecordReferenceType(rrt.baseName(), actuals);
+    }
+    if (type.isArray()) {
+      ArrayType at = (ArrayType) type;
+      return new ArrayType(substitute(at.baseType(), bindings), at.dimensions());
+    }
+    return type;
   }
 
   @Override
@@ -611,10 +774,9 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
     VarType type = node.varType();
     String recordName = node.fullyQualifiedRecordName();
     if (validatePossibleRecordType(recordName, type, node.position())) {
-      // need to look up the symbol by base name and then bind it.
       // make sure all the actual types are real
       for (VarType actual : node.actualTypes()) {
-        if (actual instanceof UnboundType) {
+        if (actual.isTypeVariable()) {
           errors.add(
               new TypeException(
                   node.position(),
@@ -780,7 +942,7 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
         errors.add(
             new TypeException(
                 position,
-                "Wrong number of formal types in NEW RECORD %s; saw %d, expected %d",
+                "Wrong number of type arguments for RECORD %s; saw %d, expected %d",
                 recordName,
                 actualTypes.size(),
                 formalTypeNames.size()));
@@ -795,6 +957,9 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
         RecordSymbol boundRecord = symbol.bind(bindings);
         // Use the table where the symbol was created.
         SymbolTable originalTable = symbolTable.getOwner(symbol);
+        if (originalTable == null) {
+          originalTable = symbolTable;
+        }
         originalTable.declareBoundRecordSymbol(boundRecord);
       }
     }
@@ -917,9 +1082,14 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
     symbolTable = symbolTable.parent();
   }
 
+  /**
+   * Type-checks a procedure declaration: resolves or registers its {@link ProcSymbol}, enters its
+   * local symbol table scope, validates parameters (including generic/record bindings), checks the
+   * procedure body, and verifies return paths and return type.
+   */
   @Override
   public void visit(ProcedureNode node) {
-    // Add this procedure to the symbol table if it's a nested proc.
+    // Top-level procedures are pre-declared by RecordGatherer; nested procedures are declared here.
     Symbol sym = symbolTable.get(node.name());
     boolean innerProc = sym == null;
     ProcSymbol procSymbol = null;
@@ -938,15 +1108,15 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
       procSymbol = (ProcSymbol) sym;
     }
 
-    // push current procedure onto a stack, for symbol table AND return value checking
+    // Push current procedure onto a stack, for symbol table AND return value checking.
     procedures.push(procSymbol);
-    // use the proc's symbol table.
+    // Enter the proc's local symbol table scope.
     symbolTable = procSymbol.symTab();
     if (node.returnType() != VarType.VOID) {
       needsReturn.add(procSymbol);
     }
 
-    // add all parameters to local symbol table
+    // Add all parameters to local symbol table (top-level procs already declared params).
     if (innerProc) {
       int i = 0;
       for (Parameter param : node.parameters()) {
@@ -954,7 +1124,7 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
       }
     }
 
-    // make sure args all have a type
+    // Validate all parameter types, binding any generic record references (e.g., r<U>).
     for (Parameter param : node.parameters()) {
       VarType type = symbolTable.get(param.name()).varType();
       validatePossibleRecordType(param.name(), type, node.position());
@@ -968,10 +1138,10 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
       }
     }
 
-    // process the statements in the procedure:
+    // Process the statements in the procedure body.
     node.block().accept(this);
 
-    // make sure that all codepaths have a return
+    // Make sure that all codepaths return a value and validate any record return type.
     if (node.returnType() != VarType.VOID) {
       if (needsReturn.contains(procSymbol) || !checkAllPathsHaveReturn(node)) {
         errors.add(
@@ -980,6 +1150,7 @@ public class StaticChecker extends DefaultNodeVisitor implements Phase {
       }
       validatePossibleRecordType("return type", node.returnType(), node.position());
     }
+    // Restore enclosing procedure stack and parent symbol table scope.
     procedures.pop();
     symbolTable = symbolTable.parent();
   }

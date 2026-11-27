@@ -43,6 +43,10 @@ public interface VarType {
     return false;
   }
 
+  default boolean isTypeVariable() {
+    return false;
+  }
+
   default boolean compatibleWith(VarType that) {
     return that == this;
   }

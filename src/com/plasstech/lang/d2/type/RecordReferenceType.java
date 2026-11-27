@@ -9,16 +9,15 @@ import java.util.Objects;
 
 /** A forward (or backward) reference to a record type. */
 public class RecordReferenceType extends PointerType {
-  private final ImmutableList<UnboundType> formalTypes;
-  private final ImmutableList<VarType> actualTypes;
-  private String baseName;
-  private String fqName;
+  private final ImmutableList<VarType> typeArguments;
+  private final String baseName;
+  private final String fqName;
 
-  public static String toFqName(String recordName, List<? extends VarType> actualTypes) {
-    if (actualTypes.size() > 0) {
+  public static String toFqName(String recordName, List<? extends VarType> typeArguments) {
+    if (typeArguments.size() > 0) {
       return String.format(
           "%s<%s>",
-          recordName, Joiner.on(", ").join(actualTypes.stream().map(VarType::toString).toList()));
+          recordName, Joiner.on(", ").join(typeArguments.stream().map(VarType::toString).toList()));
     } else {
       return recordName;
     }
@@ -28,36 +27,24 @@ public class RecordReferenceType extends PointerType {
    * @param baseName the base name
    */
   public RecordReferenceType(String baseName) {
-    this(baseName, ImmutableList.of(), ImmutableList.of());
+    this(baseName, ImmutableList.of());
   }
 
   /**
    * @param baseName the base name
-   * @param formalTypes the formal types
+   * @param typeArguments the type arguments
    */
-  public RecordReferenceType(String baseName, List<UnboundType> formalTypes) {
-    this(baseName, formalTypes, ImmutableList.of());
-  }
-
-  /**
-   * @param baseName the base name
-   * @param formalTypes the formal types. They may be empty if we don't know yet
-   * @param actualTypes the actual types. They may be empty if it's not generic.
-   */
-  public RecordReferenceType(
-      String baseName, List<UnboundType> formalTypes, List<VarType> actualTypes) {
+  public RecordReferenceType(String baseName, List<? extends VarType> typeArguments) {
     super(baseName);
-    this.formalTypes = ImmutableList.copyOf(formalTypes);
-    this.actualTypes = ImmutableList.copyOf(actualTypes);
-    if (actualTypes.size() > 0) {
-      this.fqName = toFqName(baseName, actualTypes);
-    } else if (formalTypes.size() > 0) {
-      // I'm not sure about this...
-      this.fqName = toFqName(baseName, formalTypes);
-    } else {
-      this.fqName = baseName;
-    }
+    this.typeArguments = ImmutableList.copyOf(typeArguments);
+    this.fqName = toFqName(baseName, typeArguments);
     this.baseName = baseName;
+  }
+
+  @Deprecated
+  public RecordReferenceType(
+      String baseName, List<? extends VarType> formalTypes, List<VarType> actualTypes) {
+    this(baseName, !actualTypes.isEmpty() ? actualTypes : formalTypes);
   }
 
   public String fqName() {
@@ -93,38 +80,51 @@ public class RecordReferenceType extends PointerType {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name(), actualTypes(), size()) + 7;
+    return Objects.hash(name(), typeArguments(), size()) + 7;
   }
 
-  public ImmutableList<UnboundType> formalTypes() {
-    return formalTypes;
+  public ImmutableList<VarType> typeArguments() {
+    return typeArguments;
   }
 
+  /** Alias for typeArguments during migration. */
   public ImmutableList<VarType> actualTypes() {
-    return actualTypes;
+    return typeArguments;
   }
 
   public boolean isGeneric() {
-    return !actualTypes.isEmpty() || !formalTypes.isEmpty();
+    return !typeArguments.isEmpty();
   }
 
   public boolean isBound() {
-    return !actualTypes.isEmpty();
+    return isGeneric() && typeArguments.stream().noneMatch(VarType::isTypeVariable);
   }
 
   public RecordReferenceType bind(Map<String, VarType> mapping) {
     Preconditions.checkState(
-        actualTypes.isEmpty(), "Cannot re-bind an already bound RECORD %s", toString());
+        !isBound(), "Cannot re-bind an already bound RECORD %s", toString());
     Preconditions.checkState(
-        !formalTypes.isEmpty(), "Cannot bind a non-generic RECORD %s", toString());
+        isGeneric(), "Cannot bind a non-generic RECORD %s", toString());
     Preconditions.checkState(
-        mapping.size() == formalTypes.size(),
+        mapping.size() == typeArguments.size(),
         "Wrong number of actual type parameters to RECORD %s; expected %s, saw %s",
         toString(),
-        formalTypes.size(),
+        typeArguments.size(),
         mapping.size());
     List<VarType> actuals =
-        formalTypes.stream().map(unboundType -> mapping.get(unboundType.name())).toList();
-    return new RecordReferenceType(baseName(), formalTypes, actuals);
+        typeArguments.stream()
+            .map(
+                arg -> {
+                  if (arg.isTypeVariable()) {
+                    VarType mapped = mapping.get(arg.name());
+                    if (mapped == null) {
+                      throw new IllegalStateException("Could not find type variable " + arg.name());
+                    }
+                    return mapped;
+                  }
+                  return arg;
+                })
+            .toList();
+    return new RecordReferenceType(baseName(), actuals);
   }
 }

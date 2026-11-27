@@ -23,7 +23,7 @@ import com.plasstech.lang.d2.parse.node.RecordDeclarationNode;
 import com.plasstech.lang.d2.type.RecordReferenceType;
 import com.plasstech.lang.d2.type.RecordSymbol;
 import com.plasstech.lang.d2.type.SymbolTable;
-import com.plasstech.lang.d2.type.UnboundType;
+import com.plasstech.lang.d2.type.TypeVariable;
 import com.plasstech.lang.d2.type.VarType;
 
 public class RecordCodeGeneratorTest {
@@ -36,7 +36,7 @@ public class RecordCodeGeneratorTest {
       LocationUtils.newStackLocation("right", RECORD_TYPE, 4);
   private static final Location BOOL_DESTINATION =
       new RegisterLocation("dest", IntRegister.RCX, VarType.BOOL);
-  private static final VarType UNBOUND_TYPE = new UnboundType("T");
+  private static final VarType UNBOUND_TYPE = new TypeVariable("T");
 
   private DelegatingEmitter emitter = new DelegatingEmitter(new X64Emitter());
   private Registers registers = new Registers();

@@ -61,7 +61,7 @@ java_library(
         "RecordReferenceType.java",
         "SimpleType.java",
         "StringType.java",
-        "UnboundType.java",
+        "TypeVariable.java",
         "UnknownType.java",
         "VarType.java",
         "VarTypeRegistry.java",

@@ -350,4 +350,81 @@ public class NasmCodeGeneratorProcTest {
                 + "if result != 4 { exit 'Should have been 4'}")
         .executedEqualsInterpreted();
   }
+
+  @Test
+  public void genericProc_intAndString() throws Exception {
+    assertThatCompiling(
+            """
+            id: proc<T>(x: T): T {
+              return x
+            }
+            println id<int>(42)
+            println id(99)
+            println id<string>("hello")
+            println id("world")
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericProc_multipleTypeParams() throws Exception {
+    assertThatCompiling(
+            """
+            second: proc<T, U>(a: T, b: U): U {
+              return b
+            }
+            println second(1, "ok")
+            println second<string, int>("hi", 7)
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericProc_double() throws Exception {
+    assertThatCompiling(
+            """
+            id: proc<T>(x: T): T {
+              println "in id"
+              return x
+            }
+            println id<double>(3.14)
+            println id(0.0)
+            d = 2.718
+            println id(d)
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericProc_byteAndBoolAndLong() throws Exception {
+    assertThatCompiling(
+            """
+            id: proc<T>(x: T): T {
+              println "in id"
+              return x
+            }
+            println id<byte>(0y05)
+            b = 0y0A
+            println id(b)
+            println id<bool>(true)
+            fl = false
+            println id(fl)
+            println id<long>(123456789012L)
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericProc_moreThan4Params() throws Exception {
+    assertThatCompiling(
+            """
+            pick5th: proc<T, U>(a: T, b: U, c: T, d: U, e: T): T {
+              println "pick5th"
+              return e
+            }
+            println pick5th(1, "a", 2, "b", 99)
+            println pick5th(1.5, true, 2.5, false, 3.5)
+            """)
+        .executedEqualsInterpreted();
+  }
 }

@@ -72,11 +72,11 @@ public class RecordSymbolTest {
     RecordDeclarationNode node =
         new RecordDeclarationNode(
             "rec",
-            ImmutableList.of(new DeclarationNode("f1", new UnboundType("T"), null)),
+            ImmutableList.of(new DeclarationNode("f1", new TypeVariable("T"), null)),
             null,
             ImmutableList.of("T"));
     RecordSymbol unboundSymbol = new RecordSymbol(node);
-    assertThat(unboundSymbol.fieldType("f1")).isInstanceOf(UnboundType.class);
+    assertThat(unboundSymbol.fieldType("f1")).isInstanceOf(TypeVariable.class);
     assertThat(unboundSymbol.varType()).isNotNull();
 
     RecordSymbol boundSymbol = unboundSymbol.bind(ImmutableMap.of("T", VarType.STRING));
@@ -91,8 +91,8 @@ public class RecordSymbolTest {
         new RecordDeclarationNode(
             "rec",
             ImmutableList.of(
-                new DeclarationNode("f1", new UnboundType("T"), null),
-                new DeclarationNode("f2", new UnboundType("T"), null)),
+                new DeclarationNode("f1", new TypeVariable("T"), null),
+                new DeclarationNode("f2", new TypeVariable("T"), null)),
             null,
             ImmutableList.of("T"));
     RecordSymbol unboundSymbol = new RecordSymbol(node);
@@ -111,8 +111,8 @@ public class RecordSymbolTest {
         new RecordDeclarationNode(
             "rec",
             ImmutableList.of(
-                new DeclarationNode("f1", new UnboundType("T"), null),
-                new DeclarationNode("f2", new UnboundType("U"), null)),
+                new DeclarationNode("f1", new TypeVariable("T"), null),
+                new DeclarationNode("f2", new TypeVariable("U"), null)),
             null,
             ImmutableList.of("T", "U"));
     RecordSymbol unboundSymbol = new RecordSymbol(node);
@@ -132,7 +132,7 @@ public class RecordSymbolTest {
         new RecordDeclarationNode(
             "rec",
             ImmutableList.of(
-                new DeclarationNode("f1", new UnboundType("T"), null),
+                new DeclarationNode("f1", new TypeVariable("T"), null),
                 new DeclarationNode("f2", VarType.STRING, null)),
             null,
             ImmutableList.of("T", "U"));
@@ -149,6 +149,7 @@ public class RecordSymbolTest {
     assertThat(varType).isInstanceOf(RecordReferenceType.class);
     RecordReferenceType rrt = (RecordReferenceType) varType;
     assertThat(rrt.actualTypes()).containsExactly(VarType.STRING, VarType.INT);
-    assertThat(rrt.formalTypes()).isNotEmpty();
+    RecordReferenceType unboundRrt = (RecordReferenceType) unboundSymbol.varType();
+    assertThat(unboundRrt.typeArguments()).isNotEmpty();
   }
 }

@@ -103,7 +103,7 @@ public class RecordSymbol extends AbstractSymbol {
         new RecordReferenceType(
             baseName,
             formalTypeVariables.stream()
-                .map(name -> new UnboundType(name))
+                .map(name -> new TypeVariable(name))
                 .collect(toImmutableList())));
     ImmutableMap.Builder<String, Field> fieldBuilder = ImmutableMap.builder();
     int sizeToAllocate = 0;
@@ -240,17 +240,19 @@ public class RecordSymbol extends AbstractSymbol {
             field = new ArrayField(field.name, arrayType, newAllocatedSize, arrayField.sizes());
           }
         }
-      } else if (field.type instanceof UnboundType unboundType) {
-        VarType boundType = mapping.get(unboundType.name());
+      } else if (field.type.isTypeVariable()) {
+        VarType boundType = mapping.get(field.type.name());
         if (boundType == null) {
-          throw new IllegalStateException("Could not find unbound type " + unboundType.name());
+          throw new IllegalStateException("Could not find type variable " + field.type.name());
         }
         newField = new Field(name, boundType, newAllocatedSize);
         // force it to 8 bytes, the maximum, so generic method codegen will
         // work even for small types.
         fieldSize = 8;
       } else if (field.type instanceof RecordReferenceType subfield) {
-        newField = new Field(name, subfield.bind(mapping), newAllocatedSize);
+        if (subfield.isGeneric() && !subfield.isBound()) {
+          newField = new Field(name, subfield.bind(mapping), newAllocatedSize);
+        }
         fieldSize = 8;
       }
 
@@ -261,13 +263,7 @@ public class RecordSymbol extends AbstractSymbol {
     RecordSymbol rs =
         new RecordSymbol(
             fqName, baseName, unboundTypeVariables, newFields.build(), newAllocatedSize);
-    rs.setVarType(
-        new RecordReferenceType(
-            baseName,
-            unboundTypeVariables.stream()
-                .map(name -> new UnboundType(name))
-                .collect(toImmutableList()),
-            boundTypes));
+    rs.setVarType(new RecordReferenceType(baseName, boundTypes));
     return rs;
   }
 

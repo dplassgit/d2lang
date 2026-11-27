@@ -40,9 +40,13 @@ public class NasmCodeGeneratorRecordTest {
   public void declaredInProc_setField() throws Exception {
     assertThatCompiling(
             """
-            f:proc:int{ rt: record{i:int s:string} x=new rt x.i=3 x.i=x.i+1 return x.i}
-            println f()
-            """)
+        f:proc:int{
+          rt: record{i:int s:string}
+          x=new rt x.i=3 x.i=x.i+1
+          return x.i
+        }
+        println f()
+        """)
         .executedEqualsInterpreted();
   }
 
@@ -465,6 +469,90 @@ public class NasmCodeGeneratorRecordTest {
                 if nr.i != nr.j { exit "Should have been equal"}
                 """,
                 op, op))
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericRecordParam() throws Exception {
+    // This is failing
+    assertThatCompiling(
+            """
+        r:record<T>{s:T i:int rec:r<T>}
+
+        f:proc(rec:r<string>): int {
+           amt = rec.i
+           println rec.s
+           return amt * 3
+        }
+
+        nr = new r<string>
+        nr.i = 100
+        nr.s = "nr"
+        println f(nr)
+        """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericRecord_fieldReadWrite() throws Exception {
+    assertThatCompiling(
+            """
+            r: record<T> { s: T i: int }
+            a = new r<int>
+            a.s = 10
+            a.i = 20
+            println a.s + a.i
+            b = new r<string>
+            b.s = "abc"
+            println b.s
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericRecord_withGenericProc() throws Exception {
+    assertThatCompiling(
+            """
+            r: record<T> { s: T }
+            getVal: proc<U>(rec: r<U>): U {
+              return rec.s
+            }
+            setVal: proc<U>(rec: r<U>, val: U) {
+              rec.s = val
+            }
+            a = new r<int>
+            setVal(a, 123)
+            println getVal(a)
+            b = new r<string>
+            setVal<string>(b, "xyz")
+            println getVal<string>(b)
+            """)
+        .executedEqualsInterpreted();
+  }
+
+  @Test
+  public void genericRecord_doubleByteBoolWithGenericProc() throws Exception {
+    assertThatCompiling(
+            """
+            r: record<T> { s: T }
+            getVal: proc<U>(rec: r<U>): U {
+              println "getVal"
+              return rec.s
+            }
+            setVal: proc<U>(rec: r<U>, val: U) {
+              println "setVal"
+              rec.s = val
+            }
+            rd = new r<double>
+            setVal(rd, 3.14)
+            println getVal(rd)
+            rb = new r<byte>
+            setVal(rb, 0y07)
+            println getVal(rb)
+            rbool = new r<bool>
+            setVal(rbool, true)
+            println getVal(rbool)
+            """)
         .executedEqualsInterpreted();
   }
 }

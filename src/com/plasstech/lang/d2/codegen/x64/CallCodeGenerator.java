@@ -68,7 +68,8 @@ class CallCodeGenerator extends DefaultOpcodeVisitor {
                   "; parameter #%d (formal %s) already in %s (%s)",
                   index, formal.name(), actualOp.name(), actual);
             } else {
-              resolver.mov(actual, formal);
+              Register formalReg = Register.paramRegister(formal.type(), index);
+              moveActualToFormal(actual, formal.type(), actualOp.register(), formalReg, formal);
             }
           } else {
             // Push it, push it good.
@@ -87,7 +88,7 @@ class CallCodeGenerator extends DefaultOpcodeVisitor {
         }
         for (int i = 0; i < Math.min(op.actuals().size(), 4); ++i) {
           Operand actual = op.actuals().get(i);
-          VarType type = actual.type();
+          Location formal = op.formals().get(i);
           Register sourceReg = resolver.toRegister(actual);
           if (sourceReg != null) {
             // it's in a register. See if it's aliased
@@ -97,16 +98,13 @@ class CallCodeGenerator extends DefaultOpcodeVisitor {
               sourceReg = alias;
             }
           }
-          Register formalReg = Register.paramRegister(type, i);
-          if (sourceReg != null) {
-            if (formalReg != sourceReg) {
-              // it's not already in this register.
-              resolver.mov(type, sourceReg, formalReg);
-            } else {
-              emitter.emit("; %dth param already in %s", i, sourceReg);
-            }
+          // Use the formal parameter's type to choose the target register (e.g., RCX for
+          // TypeVariable even when actual is DOUBLE).
+          Register formalReg = Register.paramRegister(formal.type(), i);
+          if (sourceReg != null && formalReg == sourceReg) {
+            emitter.emit("; %dth param already in %s", i, sourceReg);
           } else {
-            resolver.mov(actual, formalReg);
+            moveActualToFormal(actual, formal.type(), sourceReg, formalReg, formal);
           }
         }
 
@@ -146,19 +144,23 @@ class CallCodeGenerator extends DefaultOpcodeVisitor {
     Register tempReg = null;
     if (op.destination().isPresent()) {
       Location destination = op.destination().get();
-      Register returnReg = Registers.returnRegister(destination.type());
+      // Generic procs returning TypeVariable always place their return value in RAX,
+      // even when the call-site destination is DOUBLE (which will be moved via movq).
+      VarType returnType = returnRegisterType(op.procSym(), destination);
+      Register returnReg = Registers.returnRegister(returnType);
       if (resolver.isAllocated(returnReg)) {
         // it will be overwritten. let's stash it in a temp reg
-        tempReg = resolver.allocate(destination.type());
+        tempReg = resolver.allocate(returnType);
         emitter.emit("; temporarily putting %s in %s", returnReg, tempReg);
-        resolver.mov(destination.type(), returnReg, tempReg);
+        resolver.mov(returnType, returnReg, tempReg);
       }
     }
     registerState.condPop();
 
     if (op.destination().isPresent()) {
       Location destination = op.destination().get();
-      Register returnReg = Registers.returnRegister(destination.type());
+      VarType returnType = returnRegisterType(op.procSym(), destination);
+      Register returnReg = Registers.returnRegister(returnType);
       if (tempReg == null) {
         // Didn't have to stash it, just copy.
         resolver.mov(returnReg, destination);
@@ -170,6 +172,98 @@ class CallCodeGenerator extends DefaultOpcodeVisitor {
     for (int i = 0; i < op.actuals().size(); ++i) {
       Operand actual = op.actuals().get(i);
       resolver.deallocate(actual);
+    }
+  }
+
+  /**
+   * Returns the type used to select the hardware return register. Generic procedures returning a
+   * {@link com.plasstech.lang.d2.type.TypeVariable} always return in {@code RAX}, regardless of the
+   * concrete call-site destination type (such as {@code DOUBLE}).
+   */
+  private static VarType returnRegisterType(ProcSymbol procSym, Location destination) {
+    if (procSym.returnType().isTypeVariable()) {
+      return procSym.returnType();
+    }
+    return destination.type();
+  }
+
+  /**
+   * Moves {@code actual} (or {@code sourceReg} if already in a register/alias) into {@code
+   * formalReg}, boxing {@code DOUBLE}, {@code INT}, and sub-32-bit types when {@code formalType} is
+   * a {@link com.plasstech.lang.d2.type.TypeVariable}.
+   */
+  private void moveActualToFormal(
+      Operand actual,
+      VarType formalType,
+      Register sourceReg,
+      Register formalReg,
+      Location formal) {
+    if (formalType.isTypeVariable()) {
+      if (actual.type() == VarType.DOUBLE) {
+        if (sourceReg != null) {
+          emitter.emit("movq %s, %s  ; box DOUBLE to TypeVariable", formalReg, sourceReg);
+        } else {
+          ResolvedOperand actualOp = resolver.resolveFully(actual);
+          if (actualOp.isRegister()) {
+            emitter.emit(
+                "movq %s, %s  ; box DOUBLE to TypeVariable", formalReg, actualOp.name());
+          } else {
+            emitter.emit(
+                "mov %s, %s  ; box DOUBLE to TypeVariable", formalReg, actualOp.name());
+          }
+        }
+        return;
+      }
+      if (actual.type().size() < 4) {
+        // Sub-32-bit types (BYTE, BOOL) are zero-extended into the 32-bit GP register so upper
+        // 56 bits of the 64-bit slot are zeroed and NASM operand sizes match.
+        if (sourceReg != null) {
+          emitter.emit(
+              "movzx %s, %s  ; box sub-32-bit to TypeVariable",
+              formalReg.nameBySize(32),
+              sourceReg.nameByType(actual.type()));
+        } else {
+          ResolvedOperand actualOp = resolver.resolveFully(actual);
+          if (actualOp.isConstant()) {
+            emitter.emit(
+                "mov %s, %s  ; box constant sub-32-bit to TypeVariable",
+                formalReg.nameBySize(32),
+                actualOp.name());
+          } else if (actualOp.isRegister()) {
+            emitter.emit(
+                "movzx %s, %s  ; box sub-32-bit to TypeVariable",
+                formalReg.nameBySize(32),
+                actualOp.name());
+          } else {
+            emitter.emit(
+                "movzx %s, BYTE %s  ; box sub-32-bit to TypeVariable",
+                formalReg.nameBySize(32),
+                actualOp.name());
+          }
+        }
+        return;
+      }
+      if (actual.type().size() == 4) {
+        // 32-bit INT moved into 32-bit GP register (ECX) zero-extends to 64-bit RCX.
+        if (sourceReg != null) {
+          emitter.emit(
+              "mov %s, %s  ; box 32-bit to TypeVariable",
+              formalReg.nameBySize(32),
+              sourceReg.nameBySize(32));
+        } else {
+          ResolvedOperand actualOp = resolver.resolveFully(actual);
+          emitter.emit(
+              "mov %s, %s  ; box 32-bit to TypeVariable",
+              formalReg.nameBySize(32),
+              actualOp.name());
+        }
+        return;
+      }
+    }
+    if (sourceReg != null) {
+      resolver.mov(actual.type(), sourceReg, formalReg);
+    } else {
+      resolver.mov(actual, formal);
     }
   }
 }

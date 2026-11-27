@@ -22,6 +22,7 @@ import com.plasstech.lang.d2.codegen.testing.LocationUtils;
 import com.plasstech.lang.d2.common.CompilationConfiguration;
 import com.plasstech.lang.d2.common.Position;
 import com.plasstech.lang.d2.common.TokenType;
+import com.plasstech.lang.d2.parse.node.BlockNode;
 import com.plasstech.lang.d2.parse.node.ProcedureNode;
 import com.plasstech.lang.d2.parse.node.RecordDeclarationNode;
 import com.plasstech.lang.d2.phase.Phase;
@@ -252,7 +253,8 @@ public class RuntimeChecksGeneratorTest {
     int oneSize = augment(one).size();
 
     ProcSymbol procSym =
-        new ProcSymbol(new ProcedureNode("f", ImmutableList.of(), VarType.VOID, null, null), null);
+        new ProcSymbol(
+            new ProcedureNode("f", ImmutableList.of(), VarType.VOID, BlockNode.EMPTY, null), null);
     ImmutableList<Op> two =
         ImmutableList.of(
             one.get(0),
@@ -273,7 +275,8 @@ public class RuntimeChecksGeneratorTest {
     int oneSize = augment(one).size();
 
     ProcSymbol procSym =
-        new ProcSymbol(new ProcedureNode("f", ImmutableList.of(), VarType.VOID, null, null), null);
+        new ProcSymbol(
+            new ProcedureNode("f", ImmutableList.of(), VarType.VOID, BlockNode.EMPTY, null), null);
     ImmutableList<Op> two =
         ImmutableList.of(
             one.get(0),

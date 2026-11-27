@@ -10,34 +10,34 @@ import org.junit.Test;
 public class RecordReferenceTypeTest {
   private static final ImmutableMap<String, VarType> BINDING =
       ImmutableMap.of("S", VarType.STRING, "T", VarType.INT);
-  private static final ImmutableList<UnboundType> FORMALS =
-      ImmutableList.of(new UnboundType("T"), new UnboundType("S"));
+  private static final ImmutableList<TypeVariable> FORMALS =
+      ImmutableList.of(new TypeVariable("T"), new TypeVariable("S"));
 
   private static final RecordReferenceType SIMPLE_RECORD = new RecordReferenceType("simple");
   private static final RecordReferenceType UNBOUND_RECORD =
       new RecordReferenceType("simple", FORMALS);
   private static final RecordReferenceType BOUND_RECORD =
-      new RecordReferenceType("simple", FORMALS, ImmutableList.of(VarType.INT));
+      new RecordReferenceType("simple", ImmutableList.of(VarType.INT));
 
   @Test
   public void simple() {
-    assertThat(SIMPLE_RECORD.actualTypes()).isEmpty();
-    assertThat(SIMPLE_RECORD.formalTypes()).isEmpty();
+    assertThat(SIMPLE_RECORD.typeArguments()).isEmpty();
     assertThat(SIMPLE_RECORD.isGeneric()).isFalse();
+    assertThat(SIMPLE_RECORD.isBound()).isFalse();
   }
 
   @Test
   public void unbound() {
-    assertThat(UNBOUND_RECORD.actualTypes()).isEmpty();
-    assertThat(UNBOUND_RECORD.formalTypes()).isEqualTo(FORMALS);
+    assertThat(UNBOUND_RECORD.typeArguments()).isEqualTo(FORMALS);
     assertThat(UNBOUND_RECORD.isGeneric()).isTrue();
+    assertThat(UNBOUND_RECORD.isBound()).isFalse();
   }
 
   @Test
   public void bound() {
-    assertThat(BOUND_RECORD.actualTypes()).containsExactly(VarType.INT);
-    assertThat(UNBOUND_RECORD.formalTypes()).isEqualTo(FORMALS);
+    assertThat(BOUND_RECORD.typeArguments()).containsExactly(VarType.INT);
     assertThat(BOUND_RECORD.isGeneric()).isTrue();
+    assertThat(BOUND_RECORD.isBound()).isTrue();
   }
 
   @Test
@@ -70,7 +70,7 @@ public class RecordReferenceTypeTest {
   @Test
   public void bind_unbound() {
     RecordReferenceType newBound = UNBOUND_RECORD.bind(BINDING);
-    assertThat(newBound.actualTypes()).containsExactly(VarType.INT, VarType.STRING);
-    assertThat(newBound.formalTypes()).isEqualTo(FORMALS);
+    assertThat(newBound.typeArguments()).containsExactly(VarType.INT, VarType.STRING);
+    assertThat(newBound.isBound()).isTrue();
   }
 }

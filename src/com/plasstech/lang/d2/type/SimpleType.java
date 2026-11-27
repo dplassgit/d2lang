@@ -35,6 +35,11 @@ class SimpleType extends DefaultVarType {
   }
 
   @Override
+  public boolean compatibleWith(VarType that) {
+    return equals(that);
+  }
+
+  @Override
   public int hashCode() {
     return Objects.hash(getClass().getName(), name(), size);
   }

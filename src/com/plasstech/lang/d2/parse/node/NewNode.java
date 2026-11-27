@@ -24,7 +24,7 @@ public class NewNode extends AbstractNode implements ExprNode {
     this.recordName = recordName;
     this.fqName = RecordReferenceType.toFqName(recordName, actualTypes);
     this.actualTypes = ImmutableList.copyOf(actualTypes);
-    this.setVarType(new RecordReferenceType(recordName, ImmutableList.of(), actualTypes));
+    this.setVarType(new RecordReferenceType(recordName, actualTypes));
   }
 
   public String baseRecordName() {
