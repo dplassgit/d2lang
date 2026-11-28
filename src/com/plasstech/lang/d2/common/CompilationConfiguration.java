@@ -23,6 +23,7 @@ public abstract class CompilationConfiguration {
         .setOptDebugLevel(0)
         .setCodeGenDebugLevel(0)
         .setOptimize(false)
+        .setOptimizeAsm(false)
         .setRuntimeChecks(true);
   }
 
@@ -36,6 +37,8 @@ public abstract class CompilationConfiguration {
   public abstract PhaseName lastPhase();
 
   public abstract boolean optimize();
+
+  public abstract boolean optimizeAsm();
 
   public abstract boolean runtimeChecks();
 
@@ -66,6 +69,8 @@ public abstract class CompilationConfiguration {
     public abstract Builder setCodeGenDebugLevel(int level);
 
     public abstract Builder setOptimize(boolean optimize);
+
+    public abstract Builder setOptimizeAsm(boolean optimizeAsm);
 
     public abstract Builder setRuntimeChecks(boolean runtimeChecks);
 

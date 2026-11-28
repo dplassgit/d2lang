@@ -17,11 +17,10 @@ import com.google.common.io.FileWriteMode;
 import com.google.common.io.Files;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import com.plasstech.lang.d2.InterpreterExecutor;
 import com.plasstech.lang.d2.ILCompiler;
-import com.plasstech.lang.d2.codegen.x64.NasmCodeGenerator;
+import com.plasstech.lang.d2.InterpreterExecutor;
+import com.plasstech.lang.d2.NasmCompiler;
 import com.plasstech.lang.d2.codegen.x64.X64Assembler;
-import com.plasstech.lang.d2.codegen.x64.optimize.NasmOptimizer;
 import com.plasstech.lang.d2.common.CompilationConfiguration;
 import com.plasstech.lang.d2.common.D2Options;
 import com.plasstech.lang.d2.interpreter.InterpreterResult;
@@ -53,7 +52,7 @@ public class ExecutionSubject extends Subject {
   }
 
   public ExecutionSubject withOptimize(boolean newFlag) {
-    this.config = this.config.toBuilder().setOptimize(newFlag).build();
+    this.config = this.config.toBuilder().setOptimize(newFlag).setOptimizeAsm(newFlag).build();
     return this;
   }
 
@@ -87,7 +86,11 @@ public class ExecutionSubject extends Subject {
 
   // Uses the opposite optimization flag as executed
   public State executedEqualsInterpreted(boolean interpretedOptimizeFlag) {
-    this.config = this.config.toBuilder().setOptimize(!interpretedOptimizeFlag).build();
+    this.config =
+        this.config.toBuilder()
+            .setOptimize(!interpretedOptimizeFlag)
+            .setOptimizeAsm(!interpretedOptimizeFlag)
+            .build();
     // 1. compile & execute the original source
     State executeState = executes();
 
@@ -109,27 +112,9 @@ public class ExecutionSubject extends Subject {
 
   // Compile & execute the original source
   public State executes() {
-    ILCompiler compiler = new ILCompiler();
+    NasmCompiler compiler = new NasmCompiler();
     State state = compiler.compile(config);
     state.throwOnError();
-
-    state = new NasmCodeGenerator().execute(state);
-    state.throwOnError();
-
-    if (config.optimize()) {
-      if (config.codeGenDebugLevel() > 0) {
-        String asmCode = Joiner.on('\n').join(state.asmCode());
-        System.err.println("\nPRE-ASM OPTIMIZED:\n");
-        System.err.println(asmCode);
-      }
-      state = new NasmOptimizer().execute(state);
-    }
-
-    if (config.codeGenDebugLevel() > 0) {
-      System.err.println("\nFINAL-ASM:\n");
-      String asmCode = Joiner.on('\n').join(state.asmCode());
-      System.err.println(asmCode);
-    }
 
     D2Options options = new D2Options();
     String sourceFilename = config.filename();

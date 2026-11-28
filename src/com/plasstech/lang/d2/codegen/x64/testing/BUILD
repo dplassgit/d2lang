@@ -8,10 +8,9 @@ java_library(
     deps = [
         "//src/com/plasstech/lang/d2:executor",
         "//src/com/plasstech/lang/d2:il_compiler",
+        "//src/com/plasstech/lang/d2:nasm_compiler",
         "//src/com/plasstech/lang/d2/codegen/il",  # for IL op
-        "//src/com/plasstech/lang/d2/codegen/x64",
         "//src/com/plasstech/lang/d2/codegen/x64:x64assembler",
-        "//src/com/plasstech/lang/d2/codegen/x64/optimize",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/interpreter",
         "//src/com/plasstech/lang/d2/parse/node",

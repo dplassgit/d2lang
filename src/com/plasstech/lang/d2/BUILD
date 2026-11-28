@@ -6,9 +6,8 @@ java_binary(
     ],
     deps = [
         ":il_compiler",
-        "//src/com/plasstech/lang/d2/codegen/x64",
+        ":nasm_compiler",
         "//src/com/plasstech/lang/d2/codegen/x64:x64assembler",
-        "//src/com/plasstech/lang/d2/codegen/x64/optimize",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/phase:state",
         "@maven//:com_github_pcj_google_options",
@@ -131,6 +130,21 @@ java_library(
         "//src/com/plasstech/lang/d2/phase:phase_name",
         "//src/com/plasstech/lang/d2/phase:state",
         "//src/com/plasstech/lang/d2/type",
+        "@maven//:com_google_guava_guava",
+    ],
+)
+
+java_library(
+    name = "nasm_compiler",
+    srcs = ["NasmCompiler.java"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":il_compiler",
+        "//src/com/plasstech/lang/d2/codegen/x64",
+        "//src/com/plasstech/lang/d2/codegen/x64/optimize",
+        "//src/com/plasstech/lang/d2/common",
+        "//src/com/plasstech/lang/d2/phase:phase_name",
+        "//src/com/plasstech/lang/d2/phase:state",
         "@maven//:com_google_guava_guava",
     ],
 )
