@@ -18,7 +18,7 @@ import com.google.common.io.Files;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
 import com.plasstech.lang.d2.InterpreterExecutor;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.codegen.x64.NasmCodeGenerator;
 import com.plasstech.lang.d2.codegen.x64.X64Assembler;
 import com.plasstech.lang.d2.codegen.x64.optimize.NasmOptimizer;
@@ -78,7 +78,7 @@ public class ExecutionSubject extends Subject {
   }
 
   public void hasCompileTimeError(String error) {
-    YetAnotherCompiler compiler = new YetAnotherCompiler();
+    ILCompiler compiler = new ILCompiler();
     State state = compiler.compile(this.config);
     assertThat(state.error()).isTrue();
     assertThat(state.errorMessage()).matches(error);
@@ -109,7 +109,7 @@ public class ExecutionSubject extends Subject {
 
   // Compile & execute the original source
   public State executes() {
-    YetAnotherCompiler compiler = new YetAnotherCompiler();
+    ILCompiler compiler = new ILCompiler();
     State state = compiler.compile(config);
     state.throwOnError();
 

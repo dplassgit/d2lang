@@ -5,7 +5,7 @@ java_binary(
         "@maven//:com_google_flogger_flogger_system_backend",
     ],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/codegen/x64",
         "//src/com/plasstech/lang/d2/codegen/x64:x64assembler",
         "//src/com/plasstech/lang/d2/codegen/x64/optimize",
@@ -32,7 +32,7 @@ java_binary(
         "@maven//:com_google_flogger_flogger_system_backend",
     ],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/parse/node",
         "//src/com/plasstech/lang/d2/phase:phase_name",
@@ -47,7 +47,7 @@ java_binary(
         "@maven//:com_google_flogger_flogger_system_backend",
     ],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/parse/node",
         "//src/com/plasstech/lang/d2/phase:phase_name",
@@ -62,7 +62,7 @@ java_binary(
         "@maven//:com_google_flogger_flogger_system_backend",
     ],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/codegen/il",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/phase:phase_name",
@@ -78,7 +78,7 @@ java_binary(
         "@maven//:com_google_flogger_flogger_system_backend",
     ],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/phase:phase_name",
         "//src/com/plasstech/lang/d2/phase:state",
@@ -107,7 +107,7 @@ java_library(
     srcs = ["InterpreterExecutor.java"],
     visibility = ["//visibility:public"],
     deps = [
-        ":yet_another_compiler",
+        ":il_compiler",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/interpreter",
         "//src/com/plasstech/lang/d2/phase:state",
@@ -117,8 +117,8 @@ java_library(
 )
 
 java_library(
-    name = "yet_another_compiler",
-    srcs = ["YetAnotherCompiler.java"],
+    name = "il_compiler",
+    srcs = ["ILCompiler.java"],
     visibility = ["//visibility:public"],
     deps = [
         "//src/com/plasstech/lang/d2/codegen",

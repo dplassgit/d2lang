@@ -6,7 +6,7 @@ java_library(
     ],
     visibility = ["//visibility:public"],
     deps = [
-        "//src/com/plasstech/lang/d2:yet_another_compiler",
+        "//src/com/plasstech/lang/d2:il_compiler",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/phase:phase_name",
         "//src/com/plasstech/lang/d2/phase:state",

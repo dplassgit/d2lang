@@ -20,7 +20,7 @@ public class CodeGenDriver {
       String filename = args[0];
       // read file
       String sourceCode = new String(Files.readAllBytes(Paths.get(filename)));
-      YetAnotherCompiler yac = new YetAnotherCompiler();
+      ILCompiler yac = new ILCompiler();
       CompilationConfiguration config =
           CompilationConfiguration.builder()
               .setSourceCode(sourceCode)

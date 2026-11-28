@@ -15,8 +15,8 @@ import com.plasstech.lang.d2.phase.PhaseName;
 import com.plasstech.lang.d2.phase.State;
 import com.plasstech.lang.d2.type.StaticChecker;
 
-/** Compiles source to optimized IL code. TOOD: rename this ILCompiler */
-public class YetAnotherCompiler {
+/** Compiles source to optimized IL code. */
+public class ILCompiler {
 
   public State compile(CompilationConfiguration config) {
     State state = State.create(config.sourceCode()).build().addFilename(config.filename());

@@ -42,7 +42,7 @@ public class D2Compiler {
   private static State compileToIntermediateLanguage(D2Options options, String sourceCode) {
     State state = null;
     try {
-      YetAnotherCompiler yac = new YetAnotherCompiler();
+      ILCompiler yac = new ILCompiler();
       CompilationConfiguration config =
           CompilationConfiguration.builder()
               .setSourceCode(sourceCode)

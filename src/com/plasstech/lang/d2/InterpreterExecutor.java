@@ -33,7 +33,7 @@ public class InterpreterExecutor {
   }
 
   public InterpreterResult execute() {
-    YetAnotherCompiler yac = new YetAnotherCompiler();
+    ILCompiler yac = new ILCompiler();
     state = yac.compile(config);
     state.stopOnError(true);
     return execute(state);

@@ -11,8 +11,8 @@ import com.plasstech.lang.d2.common.CompilationConfiguration;
 import com.plasstech.lang.d2.phase.PhaseName;
 import com.plasstech.lang.d2.phase.State;
 
-public class YetAnotherCompilerTest {
-  private YetAnotherCompiler yac = new YetAnotherCompiler();
+public class ILCompilerTest {
+  private ILCompiler yac = new ILCompiler();
 
   @Test
   public void lexerError() {

@@ -7,7 +7,7 @@ java_library(
     visibility = ["//visibility:public"],
     deps = [
         "//src/com/plasstech/lang/d2:executor",
-        "//src/com/plasstech/lang/d2:yet_another_compiler",
+        "//src/com/plasstech/lang/d2:il_compiler",
         "//src/com/plasstech/lang/d2/codegen/il",  # for IL op
         "//src/com/plasstech/lang/d2/codegen/x64",
         "//src/com/plasstech/lang/d2/codegen/x64:x64assembler",

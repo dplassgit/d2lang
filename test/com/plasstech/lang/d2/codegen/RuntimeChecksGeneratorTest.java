@@ -9,7 +9,7 @@ import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import com.google.testing.junit.testparameterinjector.TestParameter;
 import com.google.testing.junit.testparameterinjector.TestParameterInjector;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.codegen.il.ArrayAlloc;
 import com.plasstech.lang.d2.codegen.il.BinOp;
 import com.plasstech.lang.d2.codegen.il.Call;
@@ -371,7 +371,7 @@ public class RuntimeChecksGeneratorTest {
             .setSourceCode("")
             .setLastPhase(PhaseName.TYPE_CHECK)
             .build();
-    YetAnotherCompiler yac = new YetAnotherCompiler();
+    ILCompiler yac = new ILCompiler();
     // this just sets up a blank state.
     State state = yac.compile(config);
     assertThat(state.lastIlCode()).isNull();
@@ -390,7 +390,7 @@ public class RuntimeChecksGeneratorTest {
             .setSourceCode("")
             .setLastPhase(PhaseName.TYPE_CHECK)
             .build();
-    YetAnotherCompiler yac = new YetAnotherCompiler();
+    ILCompiler yac = new ILCompiler();
     State state = yac.compile(config);
     assertThat(state.lastIlCode()).isNull();
 

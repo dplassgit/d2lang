@@ -6,7 +6,7 @@ import static org.junit.Assert.fail;
 
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.common.CompilationConfiguration;
 import com.plasstech.lang.d2.phase.PhaseName;
 import com.plasstech.lang.d2.phase.State;
@@ -21,7 +21,7 @@ public abstract class PhaseSubject extends Subject {
   }
 
   public void hasError(String expectedError) {
-    YetAnotherCompiler compiler = new YetAnotherCompiler();
+    ILCompiler compiler = new ILCompiler();
     State state = compiler.compile(this.config);
     assertWithMessage("Should have an error").that(state.error()).isTrue();
     String expectedRegexp = expectedError;
@@ -38,7 +38,7 @@ public abstract class PhaseSubject extends Subject {
   }
 
   protected final State compiles() {
-    YetAnotherCompiler compiler = new YetAnotherCompiler();
+    ILCompiler compiler = new ILCompiler();
     State state = compiler.compile(this.config);
     if (state.error()) {
       if (state.exception() != null) {

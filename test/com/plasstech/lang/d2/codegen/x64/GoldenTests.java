@@ -17,7 +17,7 @@ import org.junit.runner.RunWith;
 import com.google.testing.junit.testparameterinjector.TestParameter;
 import com.google.testing.junit.testparameterinjector.TestParameterInjector;
 import com.google.testing.junit.testparameterinjector.TestParameterValuesProvider;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.common.CompilationConfiguration;
 import com.plasstech.lang.d2.phase.State;
 
@@ -116,7 +116,7 @@ public class GoldenTests {
             .setCodeGenDebugLevel(0)
             .setOptDebugLevel(0)
             .build();
-    State result = new YetAnotherCompiler().compile(config);
+    State result = new ILCompiler().compile(config);
     if (result.error()) {
       fail(result.errorMessage());
     }

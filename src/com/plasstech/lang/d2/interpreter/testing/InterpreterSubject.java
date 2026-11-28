@@ -11,7 +11,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
 import com.plasstech.lang.d2.InterpreterExecutor;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.codegen.il.Call;
 import com.plasstech.lang.d2.codegen.il.DefaultOpcodeVisitor;
 import com.plasstech.lang.d2.codegen.il.Op;
@@ -66,7 +66,7 @@ public class InterpreterSubject extends Subject {
   }
 
   public void hasCompileTimeError(String error) {
-    YetAnotherCompiler compiler = new YetAnotherCompiler();
+    ILCompiler compiler = new ILCompiler();
     CompilationConfiguration config =
         CompilationConfiguration.builder().setSourceCode(code).setOptimize(true).build();
     State state = compiler.compile(config);

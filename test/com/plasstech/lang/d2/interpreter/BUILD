@@ -9,7 +9,7 @@ gen_java_tests(
     ],
     deps = [
         "//src/com/plasstech/lang/d2:executor",
-        "//src/com/plasstech/lang/d2:yet_another_compiler",
+        "//src/com/plasstech/lang/d2:il_compiler",
         "//src/com/plasstech/lang/d2/codegen/il",
         "//src/com/plasstech/lang/d2/common",
         "//src/com/plasstech/lang/d2/interpreter",

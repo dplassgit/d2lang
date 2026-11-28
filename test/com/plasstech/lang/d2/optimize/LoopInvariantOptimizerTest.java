@@ -8,7 +8,7 @@ import java.util.function.Predicate;
 import org.junit.Test;
 
 import com.google.common.collect.ImmutableList;
-import com.plasstech.lang.d2.YetAnotherCompiler;
+import com.plasstech.lang.d2.ILCompiler;
 import com.plasstech.lang.d2.codegen.ConstantOperand;
 import com.plasstech.lang.d2.codegen.il.Label;
 import com.plasstech.lang.d2.codegen.il.Op;
@@ -66,7 +66,7 @@ public class LoopInvariantOptimizerTest {
             .setOptimize(false)
             .setCodeGenDebugLevel(2)
             .build();
-    State state = new YetAnotherCompiler().compile(config);
+    State state = new ILCompiler().compile(config);
     // unoptimized:
     /*
      * <pre>
