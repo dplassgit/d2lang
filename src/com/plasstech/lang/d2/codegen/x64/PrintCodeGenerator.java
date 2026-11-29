@@ -159,22 +159,40 @@ class PrintCodeGenerator extends DefaultOpcodeVisitor {
     if (arg.equals("1")) {
       // This usually wouldn't happen; the print optimizer would have already translated
       // 1 to "true" and 0 to "false".
-      setUpFormat(Format.TRUE, false);
+      movConstToRcx("true", Format.TRUE);
     } else if (arg.equals("0")) {
       // See above, same comment
-      setUpFormat(Format.FALSE, false);
+      movConstToRcx("false", Format.FALSE);
     } else {
       // Translate dynamically from 0/1 to false/true
       emitter.emit("cmp BYTE %s, 1", arg);
-      setUpFormat(Format.FALSE, false);
+      movConstToRcx("false", Format.FALSE);
 
       // This puts pattern into RDX
-      emitter.addData(constData(Format.TRUE, false));
-      emitter.emit("mov RDX, %s", constName(Format.TRUE, false));
+      String trueName;
+      if (stringTable.contains("true")) {
+        trueName = stringTable.lookup("true").name();
+      } else {
+        // Fallback
+        emitter.addData(constData(Format.TRUE, false));
+        trueName = constName(Format.TRUE, false);
+      }
+      emitter.emit("mov RDX, %s", trueName);
       // Conditionally move the pattern from either RCX or RDS
       emitter.emit("cmovz RCX, RDX");
     }
     return isNewline ? "puts" : externCall;
+  }
+
+  // Looks up the "value" in the string table and moves its value into RCX. Otherwise,
+  // uses setUpFormat
+  private void movConstToRcx(String value, Format format) {
+    if (stringTable.contains(value)) {
+      emitter.emit("mov RCX, %s", stringTable.lookup(value).name());
+    } else {
+      // fallback
+      setUpFormat(format, false);
+    }
   }
 
   private void printLong(String argName, boolean isNewline, Format format) {

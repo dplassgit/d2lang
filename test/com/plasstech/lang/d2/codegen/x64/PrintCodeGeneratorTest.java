@@ -13,8 +13,10 @@ import com.plasstech.lang.d2.codegen.StringTable;
 import com.plasstech.lang.d2.codegen.il.Op;
 import com.plasstech.lang.d2.codegen.il.SysCall;
 import com.plasstech.lang.d2.codegen.il.SysCall.Call;
+import com.plasstech.lang.d2.codegen.testing.LocationUtils;
 import com.plasstech.lang.d2.codegen.x64.testing.AsmUtils;
 import com.plasstech.lang.d2.common.Labels;
+import com.plasstech.lang.d2.type.VarType;
 
 public class PrintCodeGeneratorTest {
   private DelegatingEmitter emitter = new DelegatingEmitter(new X64Emitter());
@@ -67,6 +69,29 @@ public class PrintCodeGeneratorTest {
     ImmutableList<String> code = generate(op);
     assertThat(code).containsAtLeast("mov RCX, PRINT_FALSE", "call puts").inOrder();
     assertThat(code).doesNotContain("call printf");
+  }
+
+  @Test
+  public void printlnBoolDynamic_reusesStringTable() {
+    // assume there's already true or false in the string table
+    stringTable.add("true");
+    stringTable.add("false");
+    ConstEntry<String> trueEntry = stringTable.lookup("true");
+    ConstEntry<String> falseEntry = stringTable.lookup("false");
+
+    SysCall op = new SysCall(Call.PRINTLN, LocationUtils.newMemoryAddress("b", VarType.BOOL));
+    ImmutableList<String> code = generate(op);
+
+    assertThat(code)
+        .containsAtLeast(
+            "mov RCX, " + falseEntry.name(),
+            "mov RDX, " + trueEntry.name(),
+            "cmovz RCX, RDX",
+            "call puts")
+        .inOrder();
+    // No fallback
+    assertThat(code).doesNotContain("PRINT_TRUE: db \"true\", 0");
+    assertThat(code).doesNotContain("PRINT_FALSE: db \"false\", 0");
   }
 
   @Test

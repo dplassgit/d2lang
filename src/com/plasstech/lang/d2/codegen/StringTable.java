@@ -98,6 +98,10 @@ public class StringTable implements ConstTable<String> {
     return entries.get(value);
   }
 
+  public boolean contains(String value) {
+    return entries.containsKey(value);
+  }
+
   int size() {
     regenerateEntries();
     return entries.size();
