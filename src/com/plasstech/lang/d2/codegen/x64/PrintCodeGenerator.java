@@ -136,27 +136,20 @@ class PrintCodeGenerator extends DefaultOpcodeVisitor {
       emitter.emit("mov RCX, %s  ; pattern", entry.name());
     } else {
       // arg may not be in rcx (or rdx) yet
-      if (arg.isConstant() && op.call() == SysCall.Call.PRINT) {
-        // no newline needed, just print the constant.
+      if (arg.isConstant()) {
         resolver.mov(arg, RCX);
+        externCall = isNewline ? "puts" : externCall;
       } else {
-        if (arg.isConstant() && isNewline) {
-          resolver.mov(arg, RCX);
-          externCall = "puts";
-        } else {
-          resolver.mov(arg, RDX);
-          // pre-set the format as string
-          setUpFormat(Format.STRING, isNewline);
+        resolver.mov(arg, RDX);
+        // pre-set the format as string
+        setUpFormat(Format.STRING, isNewline);
 
-          if (!arg.isConstant()) {
-            // check for null; if null, change format to printing null
-            emitter.emit("cmp QWORD RDX, 0");
-            String notNullLabel = Labels.nextLabel("not_null");
-            emitter.emit("jne %s", notNullLabel);
-            setUpFormat(Format.NULL, isNewline);
-            emitter.emitLabel(notNullLabel);
-          }
-        }
+        // check for null; if null, change format to printing null
+        emitter.emit("cmp QWORD RDX, 0");
+        String notNullLabel = Labels.nextLabel("not_null");
+        emitter.emit("jne %s", notNullLabel);
+        setUpFormat(Format.NULL, isNewline);
+        emitter.emitLabel(notNullLabel);
       }
     }
     return externCall;
