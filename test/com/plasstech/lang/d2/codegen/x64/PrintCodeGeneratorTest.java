@@ -10,6 +10,7 @@ import com.plasstech.lang.d2.codegen.ConstEntry;
 import com.plasstech.lang.d2.codegen.ConstantOperand;
 import com.plasstech.lang.d2.codegen.DelegatingEmitter;
 import com.plasstech.lang.d2.codegen.StringTable;
+import com.plasstech.lang.d2.codegen.il.Op;
 import com.plasstech.lang.d2.codegen.il.SysCall;
 import com.plasstech.lang.d2.codegen.il.SysCall.Call;
 import com.plasstech.lang.d2.codegen.x64.testing.AsmUtils;
@@ -37,12 +38,35 @@ public class PrintCodeGeneratorTest {
   }
 
   @Test
+  public void printBoolConstant() {
+    SysCall op = new SysCall(Call.PRINT, ConstantOperand.of(true));
+    ImmutableList<String> code = generate(op);
+    assertThat(code).containsAtLeast("mov RCX, PRINT_TRUE", "call printf").inOrder();
+    assertThat(code).doesNotContain("call puts");
+    assertThat(code).doesNotContain("mov RCX, PRINTLN_TRUE");
+  }
+
+  @Test
   public void printlnStringConstant() {
     SysCall op = new SysCall(Call.PRINTLN, ConstantOperand.of("hi"));
     ImmutableList<String> code = generate(op);
-    assertThat(code)
-        .containsAtLeast("mov RDX, CONST_hi_0", "mov RCX, PRINTLN_STRING", "call printf")
-        .inOrder();
+    assertThat(code).containsAtLeast("mov RCX, CONST_hi_0", "call puts").inOrder();
+  }
+
+  @Test
+  public void printlnBoolConstant() {
+    SysCall op = new SysCall(Call.PRINTLN, ConstantOperand.of(true));
+    ImmutableList<String> code = generate(op);
+    assertThat(code).containsAtLeast("mov RCX, PRINT_TRUE", "call puts").inOrder();
+    assertThat(code).doesNotContain("call printf");
+  }
+
+  @Test
+  public void printlnBoolFalseConstant() {
+    SysCall op = new SysCall(Call.PRINTLN, ConstantOperand.of(false));
+    ImmutableList<String> code = generate(op);
+    assertThat(code).containsAtLeast("mov RCX, PRINT_FALSE", "call puts").inOrder();
+    assertThat(code).doesNotContain("call printf");
   }
 
   @Test
@@ -102,8 +126,10 @@ public class PrintCodeGeneratorTest {
             "call printf");
   }
 
-  private ImmutableList<String> generate(SysCall op) {
-    generator.visit(op);
+  private ImmutableList<String> generate(Op... ops) {
+    for (Op op : ops) {
+      op.accept(generator);
+    }
     return AsmUtils.trimComments(emitter.all());
   }
 }
