@@ -212,8 +212,8 @@ All BUILD files MUST be formatted using
 All Java files MUST be formatted using the [google java
 formatter](https://github.com/google/google-java-format)
 
-All .d files should be formatted manually. There is [no d2lang style guide
-yet](https://github.com/dplassgit/d2lang/issues/377).
+All .d files should be styled based on the [d2lang style
+guide](./docs/style_guide.md).
 
 
 ## Attribution
