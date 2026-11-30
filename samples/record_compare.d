@@ -1,32 +1,31 @@
-rt: record {s:string i:int}
+rt: record {s: string i: int}
 
-a=new rt a.s='hi' a.i=3
-b=new rt b.s='hi' b.i=3
+a=new rt a.s = 'hi' a.i=3
+b=new rt b.s = 'hi' b.i=3
 print 'a==null should be false: '
-println a==null
+println a == null
 print 'a!=null should be true: '
-println a!=null
+println a != null
 
 print 'a==b Should be true: '
-println a==b
+println a == b
 print 'a!=b Should be false: '
-println a!=b
+println a != b
 print 'a==a Should be true: '
-println a==a
+println a == a
 print 'b==b Should be true: '
-println b==b
+println b == b
 
 c=a
 print 'c==a Should be true: '
-println c==a
+println c == a
 print 'c==b Should be true: '
-println c==b
+println c == b
 print 'c!=b Should be false: '
-println c!=b
+println c != b
 
-d=new rt d.s='hi ' d.i=3
+d=new rt d.s = 'hi ' d.i=3
 print 'a==d Should be false: '
-println a==d
+println a == d
 print 'a!=d Should be true: '
-println a!=d
-
+println a != d

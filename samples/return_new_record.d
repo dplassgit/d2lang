@@ -1,10 +1,10 @@
 r: record { i: int s: string}
 
 // just being weird
-i='hi'
+i = 'hi'
 s=3
 
-make_r: proc(): r {
+make_r: proc: r {
   return new r
 }
 
@@ -13,7 +13,7 @@ an_r.i = s
 an_r.s = i
 
 b = an_r.i
-c= an_r.s
+c = an_r.s
 
 println an_r.i
 println an_r.s

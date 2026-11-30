@@ -1,4 +1,4 @@
-toi: proc(d:double): int {
+toi: proc(d: double): int {
   neg = 1
   if d < 0.0 {neg = -1 d = -d}
   i = 0
@@ -6,8 +6,8 @@ toi: proc(d:double): int {
   iplace = 100000
   while iplace > 0 {
     while d > dplace {
-      d = d- dplace
-      i = i+ iplace
+      d = d - dplace
+      i = i + iplace
     }
     iplace = iplace / 10
     dplace = dplace / 10.0

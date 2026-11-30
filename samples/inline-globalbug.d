@@ -1,13 +1,13 @@
 buffering=0
 
-setBuffering: proc(newval:int):int {
+setBuffering: proc(newval: int): int {
   print "setting buffering to " print newval print "; was " println buffering
   oldbuffering = buffering
   buffering = newval
   return oldbuffering
 }
 
-doit: proc(i:int) {
+doit: proc(i: int) {
   if i < 2 {
     println "Setting buffering to 1"
     old = setBuffering(1)
@@ -19,5 +19,3 @@ doit: proc(i:int) {
 }
 
 doit(0)
-
-

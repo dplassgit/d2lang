@@ -1,5 +1,5 @@
-rt: record {t:int}
+rt: record {t: int}
 a = new rt
-if (new rt == a) {
+if new rt == a {
   println "Yes"
 }

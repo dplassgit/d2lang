@@ -2,7 +2,7 @@ Rec: record { i: int s: string}
 
 // just being weird
 // i:string
-i='hi'
+i = 'hi'
 // s:int
 s=3
 

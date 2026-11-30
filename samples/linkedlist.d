@@ -3,14 +3,13 @@ intlist: record {
   next: intlist
 }
 
-new_list: proc(): intlist {
+new_list: proc: intlist {
   return new intlist
 }
 
-append: proc(it:intlist, newvalue:int) {
+append: proc(it: intlist, newvalue: int) {
   head = it
-  while head.next != null do head = head.next {
-  }
+  while head.next != null do head = head.next {}
 
   node = new intlist
   node.value = newvalue

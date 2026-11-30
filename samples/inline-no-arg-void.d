@@ -1,8 +1,8 @@
 g = 0
 
-shortVoidNoArgProc: proc() { 
+shortVoidNoArgProc: proc {
   g = 3
-} 
+}
 
-shortVoidNoArgProc() 
+shortVoidNoArgProc()
 println g

@@ -1,9 +1,9 @@
-f:proc:int {
+f: proc: int {
   return 3
   println 'Hello world'
 }
 
-f2:proc:int {
+f2: proc: int {
   if true {
     return 4
     println 'Hello world'

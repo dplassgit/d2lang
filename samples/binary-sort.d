@@ -1,4 +1,4 @@
-data:int[14]
+data: int[14]
 data[0]=2
 data[1]=1
 data[2]=4
@@ -54,11 +54,11 @@ i = 1 while i < length(data) do i = i + 1 {
 
 // now print them. LVR FTR
 print_tree: proc(nod: Node) {
-  if (nod.left != null) {
+  if nod.left != null {
     print_tree(nod.left)
   }
   println nod.value
-  if (nod.right != null) {
+  if nod.right != null {
     print_tree(nod.right)
   }
 }

@@ -3,12 +3,12 @@ DS=[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
 
 // int to double.
 tod: proc(i: int): double {
-  neg = 1.0 
+  neg = 1.0
   if i < 0 {neg = -1.0 i = -i}
-  d=0.0
+  d = 0.0
   place = 1.0
   while i > 0 {
-    last = i%10
+    last = i % 10
     // I hate this
     d = d + place * DS[last]
     place = place * 10.0

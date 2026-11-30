@@ -1,15 +1,15 @@
-data:string[5]
-data[0]="a"
-data[1]="z"
-data[3]="s"
-data[2]="d"
-data[4]="o"
+data: string[5]
+data[0] = "a"
+data[1] = "z"
+data[3] = "s"
+data[2] = "d"
+data[4] = "o"
 
 len=length(data)
 
-print_array: proc(data:string[]) {
+print_array: proc(data: string[]) {
   i = 0 while i < len do i++ {
-    print "data[" 
+    print "data["
     print i
     println "]='" + data[i] + "'"
   }
@@ -19,7 +19,7 @@ println "Unsorted:"
 print_array(data)
 
 i = 0 while i < len - 1 do i++ {
-  j = i+1 while j < len  do j++ {
+  j = i + 1 while j < len do j++ {
     if data[i] > data[j] {
       // swap
       temp = data[i]

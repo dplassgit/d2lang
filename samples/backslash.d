@@ -1,4 +1,4 @@
-a="a\nb\'\"\rx\t\\"
+a = "a\nb\'\"\rx\t\\"
 
 println "Should be a, newline, b, tick, quote, carriage return, x, tab, backslash:"
 println a

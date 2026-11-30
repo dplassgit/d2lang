@@ -1,9 +1,9 @@
 // Define iterative fibonacci
-iterative_fib:proc(n: int): int {
+iterative_fib: proc(n: int): int {
   n1 = 0
   n2 = 1
   nth = 0
-  i=1 while i < n do i = i + 1 {
+  i = 1 while i < n do i = i + 1 {
     nth = n1 + n2
     n1 = n2
     n2 = nth
@@ -12,7 +12,7 @@ iterative_fib:proc(n: int): int {
 }
 
 // Define recursive fibonacci
-recursive_fib: proc(n: int) : int {
+recursive_fib: proc(n: int): int {
   if n <= 1 {
     return n
   } else {

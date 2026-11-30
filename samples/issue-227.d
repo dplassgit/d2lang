@@ -1,4 +1,4 @@
-f:proc(a:int):int {
+f: proc(a: int): int {
   a++
   a++
   a++
@@ -8,11 +8,11 @@ f:proc(a:int):int {
 
 println f(3)
 
-g:proc(a:int):int {
-  b=a
+g: proc(a: int): int {
+  b = a
   b++ // b = a + 1
-  b=b+3  // b = a + 4
-  b++  // b = a + 5 -> 9
+  b = b + 3 // b = a + 4
+  b++ // b = a + 5 -> 9
   return b
 }
 

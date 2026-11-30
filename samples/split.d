@@ -1,11 +1,11 @@
 count_split_parts: proc(s: string, div: string): int {
   adiv = asc(div)
-  part_count = 0 
+  part_count = 0
 
   indiv = false // are we in a divider?
   i = 0 while i < length(s) do i++ {
     ach = asc(s[i])
-    if ach != adiv and indiv { 
+    if ach != adiv and indiv {
       // we need a new one
       part_count++
     }
@@ -27,7 +27,7 @@ trim: proc(s: string): string {
   out = ''
   // This isn't super efficient because D doesn't free
   k = i while k <= j do k++ {out = out + s[k]}
-  return out 
+  return out
 }
 
 
@@ -58,16 +58,16 @@ split: proc(s: string, div: string): string[] {
   return parts
 }
 
-expectEqual:proc(actual: string[], expected: string[]) {
+expectEqual: proc(actual: string[], expected: string[]) {
   print "Test case: " print actual
   if length(actual) != length(expected) {
-    println ": FAIL" 
+    println ": FAIL"
     print "Wrong lengths. Actual: " print actual print "; expected: " println expected
     return
   }
   i = 0 while i < length(actual) do i++ {
     if actual[i] != expected[i] {
-      println ": FAIL" 
+      println ": FAIL"
       print "Wrong value at index " println i
       return
     }
@@ -76,13 +76,15 @@ expectEqual:proc(actual: string[], expected: string[]) {
 }
 
 
-expectEqual(split("hi there", " "), ["hi", "there"])
-expectEqual(split("hi e", " "), ["hi", "e"])
-expectEqual(split("i e", " "), ["i", "e"])
-expectEqual(split(" i e ", " "), ["i", "e"])
-expectEqual(split(" leading there", " "), ["leading", "there"])
-expectEqual(split(" leading trailing ", " "), ["leading", "trailing"])
-expectEqual(split("  twoleading  twobetween,twotrailing  ", " "), ["twoleading", "twobetween,twotrailing"])
-expectEqual(split("hi  thentwo", " "), ["hi", "thentwo"])
-expectEqual(split(" leading  thentwo", " "), ["leading", "thentwo"])
-expectEqual(split("hi  thentwo you", " "), ["hi", "thentwo", "you"])
+expectEqual(split("hi there", " "),["hi", "there"])
+expectEqual(split("hi e", " "),["hi", "e"])
+expectEqual(split("i e", " "),["i", "e"])
+expectEqual(split(" i e ", " "),["i", "e"])
+expectEqual(split(" leading there", " "),["leading", "there"])
+expectEqual(split(" leading trailing ", " "),["leading", "trailing"])
+expectEqual(
+    split("  twoleading  twobetween,twotrailing  ", " "),
+    ["twoleading", "twobetween,twotrailing"])
+expectEqual(split("hi  thentwo", " "),["hi", "thentwo"])
+expectEqual(split(" leading  thentwo", " "),["leading", "thentwo"])
+expectEqual(split("hi  thentwo you", " "),["hi", "thentwo", "you"])

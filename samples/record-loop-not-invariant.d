@@ -1,10 +1,10 @@
-rt: record{i:int}
+rt: record {i: int}
 
-recordloopnoninvariant: proc(rec:rt): int {
+recordloopnoninvariant: proc(rec: rt): int {
   rec.i = 0
   while rec.i < 10 {
-     re = rec
-     re.i = re.i + 1
+    re = rec
+    re.i = re.i + 1
   }
   return rec.i
 }

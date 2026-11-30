@@ -6,7 +6,7 @@ i=1 while i <= n do i++ {
   nth = n1 + n2
   n1 = n2
   n2 = nth
-  print i 
+  print i
   print "th fib: "
   println nth
 }

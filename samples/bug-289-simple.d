@@ -1,5 +1,4 @@
-DSet: record {
-}
+DSet: record {}
 
 addToSet: proc(set: DSet, value: string): bool {
   return false
@@ -8,7 +7,5 @@ addToSet: proc(set: DSet, value: string): bool {
 s = new DSet
 i = 0
 addToSet(s, 'A')
-e = chr(i+asc('A'))+'B'
+e = chr(i + asc('A')) + 'B'
 print "e: " println e
-
-

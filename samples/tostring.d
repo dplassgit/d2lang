@@ -4,7 +4,7 @@ toString: proc(i: int): string {
   }
   val = ''
   while i > 0 do i = i / 10 {
-    val = chr((i % 10) +asc('0')) + val
+    val = chr((i % 10) + asc('0')) + val
   }
   return val
 }

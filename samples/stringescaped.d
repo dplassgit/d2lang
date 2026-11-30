@@ -1,4 +1,4 @@
-f:proc(x:string) {
+f: proc(x: string) {
   if x == chr(10) {
     println "chr10"
   } else {

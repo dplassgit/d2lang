@@ -2,7 +2,7 @@
 
 PEGS = ["", "left", "center", "right"]
 
-printPeg: proc(peg:int) {
+printPeg: proc(peg: int) {
   print PEGS[peg]
 }
 

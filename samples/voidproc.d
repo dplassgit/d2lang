@@ -1,4 +1,4 @@
-foo:proc(n:int): void {
+foo: proc(n: int): void {
   println n
 }
 

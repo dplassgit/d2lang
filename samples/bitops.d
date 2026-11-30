@@ -1,26 +1,26 @@
-a=123 
-b=a&64 
-c=a|31
-d=!a
+a = 123
+b = a & 64
+c = a | 31
+d = !a
 
-p:proc(pa:int):int {
-pb=pa&64 
-pc=pa|31
-pd=!pa
-pa=234
+p: proc(pa: int): int {
+  pb = pa & 64
+  pc = pa | 31
+  pd = !pa
+  pa = 234
 
-println pa
-println pb
-println pc
-println pd
+  println pa
+  println pb
+  println pc
+  println pd
 
-pb=pa&pa 
-pc=pa|pa
-pd=pa+pa
-pe=pa-pa
-pf=pa/pa
+  pb = pa & pa
+  pc = pa | pa
+  pd = pa + pa
+  pe = pa - pa
+  pf = pa / pa
 
-return pa
+  return pa
 }
 
 println a

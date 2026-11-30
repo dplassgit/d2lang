@@ -1,5 +1,5 @@
 list: record<T> {
-  value: int   // we can't use T here yet because procs can't be generic yet
+  value: int // we can't use T here yet because procs can't be generic yet
   next: list<T>
 }
 
@@ -7,10 +7,9 @@ new_list: proc: list<int> {
   return new list<int>
 }
 
-append: proc(it:list<int>, newvalue:int) {
+append: proc(it: list<int>, newvalue: int) {
   head = it
-  while head.next != null do head = head.next {
-  }
+  while head.next != null do head = head.next {}
 
   node = new list<int>
   node.value = newvalue

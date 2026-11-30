@@ -1,7 +1,7 @@
-isPrime:proc(n:int):bool {
+isPrime: proc(n: int): bool {
   m = 2
-  while m <= n/2 do m = m + 1 {
-    other = n/m
+  while m <= n / 2 do m = m + 1 {
+    other = n / m
     if other * m == n {
       // this may fail because d only works with ints...
       return false

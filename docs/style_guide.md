@@ -21,6 +21,8 @@ Style**][cstyle].
 
 - **Spaces Only**: Use **spaces**, never tabs.
 - **Indent Width**: Use **2 spaces** per indentation level.
+- **Continuation Lines**: Indent continuation lines by **4 spaces** (a
+  hanging indent).
 - **Trailing Whitespace**: No trailing spaces at the end of lines.
 - **Blank Lines**:
   - Separate top-level `proc` and `record` definitions with **1 blank
@@ -104,6 +106,8 @@ Style**][cstyle].
 - **Parentheses & Brackets**:
   - No inner padding inside `(...)` or `[...]` (`foo(a, b)`, `arr[i]`).
   - No space between `proc` and `(` (`proc(x: int)`).
+  - Omit `()` when defining a procedure with no parameters (e.g.,
+    `f: proc {}`, not `f: proc(): void {}`).
   - No space between a procedure/array name and `(` or `[`.
 
 

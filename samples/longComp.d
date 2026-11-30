@@ -1,6 +1,6 @@
-f:proc(a:long, b:long) {
+f: proc(a: long, b: long) {
   print a
-  print " >? " 
+  print " >? "
   println b
 
   if a > b {

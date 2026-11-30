@@ -1,10 +1,10 @@
-lower:proc(s:string):string {
+lower: proc(s: string): string {
   out = ''
   i = 0 while i < length(s) do i = i + 1 {
-    if (s[i] >= 'A' and s[i] <= 'Z') {
+    if s[i] >= 'A' and s[i] <= 'Z' {
       x = s[i]
       xa = asc(x)
-      out = out + chr(xa-(asc('A')-asc('a')))
+      out = out + chr(xa - (asc('A') - asc('a')))
     } else {
       out = out + s[i]
     }

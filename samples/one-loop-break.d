@@ -1,6 +1,6 @@
-oneLoopBreakDCO:proc(n:int):int {
+oneLoopBreakDCO: proc(n: int): int {
   sum = 0
-  i = 0 
+  i = 0
   while i < 10 do i = i + 1 {
     sum = sum + 1
     break
@@ -9,4 +9,3 @@ oneLoopBreakDCO:proc(n:int):int {
 }
 
 println oneLoopBreakDCO(10)
-

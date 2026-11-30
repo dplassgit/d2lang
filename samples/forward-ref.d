@@ -10,4 +10,3 @@ p2: proc {
 p1: proc: int {
   return 1
 }
-

@@ -1,4 +1,4 @@
-unreachable:proc(n:int):bool {
+unreachable: proc(n: int): bool {
   return true
   if n == 3 { return false }
   return true

@@ -1,4 +1,4 @@
-index: proc(target: string, values:string[]): int {
+index: proc(target: string, values: string[]): int {
   i = 0 while i < length(values) do i = i + 1 {
     if values[i] == target {
       return i
