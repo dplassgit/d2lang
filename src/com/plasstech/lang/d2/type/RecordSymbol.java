@@ -2,6 +2,10 @@ package com.plasstech.lang.d2.type;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -10,9 +14,6 @@ import com.plasstech.lang.d2.parse.node.ConstNode;
 import com.plasstech.lang.d2.parse.node.DeclarationNode;
 import com.plasstech.lang.d2.parse.node.ExprNode;
 import com.plasstech.lang.d2.parse.node.RecordDeclarationNode;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
 
 /** Represents a symbol in the symbol table for a record type definition. */
 public class RecordSymbol extends AbstractSymbol {
@@ -106,25 +107,28 @@ public class RecordSymbol extends AbstractSymbol {
                 .map(name -> new TypeVariable(name))
                 .collect(toImmutableList())));
     ImmutableMap.Builder<String, Field> fieldBuilder = ImmutableMap.builder();
-    int sizeToAllocate = 0;
+    int offset = 0;
     for (DeclarationNode decl : declaredFields) {
       Field field;
-      if (decl.varType().isArray()) {
-        ArrayType arrayType = (ArrayType) decl.varType();
+      VarType fieldType = decl.varType();
+      if (fieldType instanceof PointerType && (offset % 8) != 0) {
+        // if array, record or string, round offset to the next 8
+        offset = Math.ceilDiv(offset, 8) * 8;
+      }
+
+      if (fieldType instanceof ArrayType arrayType) {
         ArrayDeclarationNode anode = (ArrayDeclarationNode) decl;
         ExprNode size = anode.sizeExpr();
         ConstNode<Integer> constSize = (ConstNode<Integer>) size;
-        field =
-            new ArrayField(
-                decl.name(), arrayType, sizeToAllocate, ImmutableList.of(constSize.value()));
+        field = new ArrayField(decl.name(), arrayType, offset, ImmutableList.of(constSize.value()));
       } else {
-        field = new Field(decl.name(), decl.varType(), sizeToAllocate);
+        field = new Field(decl.name(), fieldType, offset);
       }
       fieldBuilder.put(decl.name(), field);
-      sizeToAllocate += decl.varType().size();
+      offset += fieldType.size();
     }
 
-    this.allocatedSize = sizeToAllocate;
+    this.allocatedSize = offset;
     this.fields = fieldBuilder.build();
     this.bound = formalTypeVariables.isEmpty();
   }

@@ -2,11 +2,14 @@ package com.plasstech.lang.d2.type;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import org.junit.Test;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.plasstech.lang.d2.parse.node.ArrayDeclarationNode;
+import com.plasstech.lang.d2.parse.node.ConstNode;
 import com.plasstech.lang.d2.parse.node.DeclarationNode;
 import com.plasstech.lang.d2.parse.node.RecordDeclarationNode;
-import org.junit.Test;
 
 public class RecordSymbolTest {
 
@@ -151,5 +154,109 @@ public class RecordSymbolTest {
     assertThat(rrt.actualTypes()).containsExactly(VarType.STRING, VarType.INT);
     RecordReferenceType unboundRrt = (RecordReferenceType) unboundSymbol.varType();
     assertThat(unboundRrt.typeArguments()).isNotEmpty();
+  }
+
+  @Test
+  public void field_offsets() {
+    RecordDeclarationNode node =
+        new RecordDeclarationNode(
+            "rec",
+            ImmutableList.of(
+                new DeclarationNode("f1", VarType.BOOL, null),
+                new DeclarationNode("f2", VarType.INT, null)),
+            null,
+            ImmutableList.of());
+    RecordSymbol symbol = new RecordSymbol(node);
+    assertThat(symbol.allocatedSize()).isEqualTo(VarType.INT.size() + VarType.BOOL.size());
+    assertThat(symbol.getField("f1").offset()).isEqualTo(0);
+    assertThat(symbol.getField("f2").offset()).isEqualTo(VarType.BOOL.size());
+  }
+
+  @Test
+  public void field_offsets_multiples_of_8() {
+    ArrayType arrayType = new ArrayType(VarType.INT, 3);
+    ArrayDeclarationNode arrayNode =
+        new ArrayDeclarationNode("f5", arrayType, null, ConstNode.fromValue(3, VarType.INT, null));
+    RecordDeclarationNode node =
+        new RecordDeclarationNode(
+            "rec",
+            ImmutableList.of(
+                new DeclarationNode("f1", VarType.BOOL, null),
+                new DeclarationNode("f2", VarType.BOOL, null),
+                new DeclarationNode("f3", VarType.STRING, null), // starts at 8
+                new DeclarationNode("f4", VarType.SHORT, null), // starts at 16, ends at 18
+                arrayNode // starts at 24
+                ),
+            null,
+            ImmutableList.of());
+    RecordSymbol symbol = new RecordSymbol(node);
+    assertThat(symbol.allocatedSize()).isEqualTo(32);
+    assertThat(symbol.getField("f1").offset()).isEqualTo(0);
+    assertThat(symbol.getField("f2").offset()).isEqualTo(1);
+    assertThat(symbol.getField("f3").offset()).isEqualTo(8);
+    assertThat(symbol.getField("f4").offset()).isEqualTo(16);
+    assertThat(symbol.getField("f5").offset()).isEqualTo(24);
+  }
+
+  @Test
+  public void field_offsets_record_aligned() {
+    RecordReferenceType refType = new RecordReferenceType("other", ImmutableList.of());
+    RecordDeclarationNode node =
+        new RecordDeclarationNode(
+            "rec",
+            ImmutableList.of(
+                new DeclarationNode("f1", VarType.BOOL, null),
+                new DeclarationNode("f2", refType, null)),
+            null,
+            ImmutableList.of());
+    RecordSymbol symbol = new RecordSymbol(node);
+    assertThat(symbol.allocatedSize()).isEqualTo(16);
+    assertThat(symbol.getField("f1").offset()).isEqualTo(0);
+    assertThat(symbol.getField("f2").offset()).isEqualTo(8);
+  }
+
+  @Test
+  public void field_offsets_already_aligned() {
+    RecordReferenceType refType = new RecordReferenceType("other", ImmutableList.of());
+    RecordDeclarationNode node =
+        new RecordDeclarationNode(
+            "rec",
+            ImmutableList.of(
+                new DeclarationNode("f1", VarType.LONG, null),
+                new DeclarationNode("f2", VarType.STRING, null),
+                new DeclarationNode("f3", VarType.INT, null),
+                new DeclarationNode("f4", VarType.INT, null),
+                new DeclarationNode("f5", refType, null)),
+            null,
+            ImmutableList.of());
+    RecordSymbol symbol = new RecordSymbol(node);
+    assertThat(symbol.allocatedSize()).isEqualTo(32);
+    assertThat(symbol.getField("f1").offset()).isEqualTo(0);
+    assertThat(symbol.getField("f2").offset()).isEqualTo(8);
+    assertThat(symbol.getField("f3").offset()).isEqualTo(16);
+    assertThat(symbol.getField("f4").offset()).isEqualTo(20);
+    assertThat(symbol.getField("f5").offset()).isEqualTo(24);
+  }
+
+  @Test
+  public void field_offsets_consecutive_pointers() {
+    ArrayType arrayType = new ArrayType(VarType.INT, 3);
+    ArrayDeclarationNode arrayNode =
+        new ArrayDeclarationNode("f2", arrayType, null, ConstNode.fromValue(3, VarType.INT, null));
+    RecordReferenceType refType = new RecordReferenceType("other", ImmutableList.of());
+    RecordDeclarationNode node =
+        new RecordDeclarationNode(
+            "rec",
+            ImmutableList.of(
+                new DeclarationNode("f1", VarType.STRING, null),
+                arrayNode,
+                new DeclarationNode("f3", refType, null)),
+            null,
+            ImmutableList.of());
+    RecordSymbol symbol = new RecordSymbol(node);
+    assertThat(symbol.allocatedSize()).isEqualTo(24);
+    assertThat(symbol.getField("f1").offset()).isEqualTo(0);
+    assertThat(symbol.getField("f2").offset()).isEqualTo(8);
+    assertThat(symbol.getField("f3").offset()).isEqualTo(16);
   }
 }
